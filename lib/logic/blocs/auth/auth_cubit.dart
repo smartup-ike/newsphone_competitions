@@ -209,6 +209,29 @@ class AuthCubit extends Cubit<AuthState> {
     ));
   }
 
+  /// Deletes the signed-in Firebase user and signs out (App Store rule
+  /// 5.1.1(v): an app that creates accounts must let users delete them).
+  ///
+  /// Returns `null` on success, otherwise a message to show the user.
+  Future<String?> deleteAccount() async {
+    final user = _auth?.currentUser;
+    if (user == null) return 'Δεν είστε συνδεδεμένοι.';
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        // Firebase only deletes after a recent sign-in.
+        await signOut();
+        return 'Για λόγους ασφαλείας, συνδεθείτε ξανά και επαναλάβετε τη διαγραφή.';
+      }
+      return 'Η διαγραφή απέτυχε. Δοκιμάστε ξανά.';
+    } catch (_) {
+      return 'Η διαγραφή απέτυχε. Δοκιμάστε ξανά.';
+    }
+    await signOut();
+    return null;
+  }
+
   void clearSmsStatus() {
     emit(state.copyWith(smsStatus: SmsStatus.initial, errorMessage: null));
   }

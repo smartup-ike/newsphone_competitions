@@ -11,6 +11,7 @@ import 'package:newsphone_competitions/core/functions/helper_functions.dart';
 import '../../../data/models/notification.dart';
 import '../../../logic/blocs/notifications/notifications_cubit.dart';
 import '../coupons/coupons_page.dart';
+import 'components/delete_account_tile.dart';
 import 'components/settings_list_tile.dart';
 import 'components/version_info.dart';
 import 'package:newsphone_competitions/flavors/flavor_config.dart';
@@ -163,6 +164,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   },
                 ),
+                const DeleteAccountTile(),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
