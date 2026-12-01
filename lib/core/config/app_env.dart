@@ -1,40 +1,59 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
+
+import '../../flavors/flavor_config.dart';
+import 'backend.dart';
+
+export 'backend.dart';
 
 /// Which backend the app talks to.
 ///
-/// Production is the default and needs no flags. To use another backend
-/// (e.g. staging) pass a local, git-ignored env file:
+/// 1. Each app has a default backend ([FlavorConfig.defaultBackend]):
+///    production for 14614, staging for 14800 until its production backend
+///    is ready.
+/// 2. Firebase Remote Config can switch it, without a new app version
+///    (key `api_backend_<number>`, value `production` or `staging`; see
+///    `RemoteBackend` and FLAVORS.md → "Environments").
+/// 3. For development only, a debug build can use any URL with a local,
+///    git-ignored env file. Release builds ignore it.
 ///
 /// ```bash
 /// flutter run --flavor app14800 --dart-define-from-file=env/staging.json
 /// ```
-///
-/// See `env/staging.example.json` and FLAVORS.md → "Environments".
-///
-/// **Release builds always use production.** An env file passed to a
-/// release build is ignored, so a staging URL can never reach the stores.
 class AppEnv {
   AppEnv._();
 
-  static const String _productionApiUrl =
-      'https://newsphone-api-560508338889.europe-central2.run.app';
-
-  static const String _name = String.fromEnvironment(
+  static const String _envName = String.fromEnvironment(
     'APP_ENV',
-    defaultValue: 'production',
+    defaultValue: 'staging',
   );
 
   static const String _apiUrlOverride = String.fromEnvironment('API_BASE_URL');
 
-  /// `production`, `staging`, … (always `production` in release builds).
-  static String get name =>
-      kReleaseMode || _apiUrlOverride.isEmpty ? 'production' : _name;
+  /// A debug build started with an env file. Only then the app shows the
+  /// corner ribbon: store builds always look like the real app.
+  static bool get hasBuildOverride =>
+      !kReleaseMode && _apiUrlOverride.isNotEmpty;
 
-  static bool get isProduction => name == 'production';
+  static Backend? _selected;
+
+  /// The backend chosen by Remote Config, or the app's default.
+  static Backend get backend =>
+      _selected ?? FlavorConfig.instance.defaultBackend;
+
+  /// Called once at start-up with the Remote Config value.
+  static void select(Backend backend) => _selected = backend;
+
+  @visibleForTesting
+  static void reset() => _selected = null;
+
+  /// `production`, `staging`, … (the env file's name in a debug override).
+  static String get name => hasBuildOverride ? _envName : backend.name;
+
+  static bool get isProduction => name == Backend.production.name;
 
   /// Base URL of the Newsphone API, without a trailing slash.
   static String get apiBaseUrl =>
-      isProduction
-          ? _productionApiUrl
-          : _apiUrlOverride.replaceFirst(RegExp(r'/+$'), '');
+      hasBuildOverride
+          ? _apiUrlOverride.replaceFirst(RegExp(r'/+$'), '')
+          : backend.url;
 }

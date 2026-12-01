@@ -107,17 +107,27 @@ differs from the call number.
 
 ## Environments (production / staging)
 
-Production is the default; normal `flutter run` / `flutter build` need no flags.
-To test against another backend, use a local env file (git-ignored, never committed):
+Each app has a default backend (`defaultBackend` in its flavor): **14614 → production,
+14800 → staging** (temporary: its production backend is not live yet). Normal
+`flutter run` / `flutter build` need no flags.
+
+**Switch without a new version (Firebase Remote Config, project newphone-test):** key
+`api_backend_<number>` (e.g. `api_backend_14800`), value `production` or `staging`, then
+Publish. Apps read it at start-up, so it applies from the next launch (up to ~15 min).
+Any other value is ignored. No key = the app's default. Code: `lib/core/config/`.
+When 14800 is on production for good, set its `defaultBackend` to production in a new
+version and drop the key.
+
+For development, a debug build can use any URL with a local env file (git-ignored, never committed):
 
 ```bash
 cp env/staging.example.json env/staging.json   # then put the real staging URL in it
 flutter run --flavor app14800 --dart-define-from-file=env/staging.json
 ```
 
-- A non-production build shows a red **STAGING** ribbon in the top-right corner.
-- **Release builds always use production**, even if an env file is passed
-  (`lib/core/config/app_env.dart`). A staging URL can never reach the stores.
+- Such a build shows a red **STAGING** ribbon in the top-right corner. Store builds never
+  show it, whatever backend they use.
+- Release builds ignore env files; they only use the two known backends above.
 
 ## Add a new number (example: 14900, channel XYZ)
 

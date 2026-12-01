@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/backend.dart';
 import '../dark_material_theme.dart';
 
 import '../app_colors.dart';
@@ -25,6 +26,9 @@ final FlavorConfig app14800 = FlavorConfig(
   firebaseOptions: () => App14800FirebaseOptions.currentPlatform,
   // White OPEN ring (android/app/src/app14800/res/drawable-*/).
   androidNotificationIcon: '@drawable/ic_stat_notification',
+  // Staging until its production backend is live; then switch Remote Config
+  // `api_backend_14800` to `production` (no new app version needed).
+  defaultBackend: Backend.staging,
   materialTheme: () => buildDarkMaterialTheme(app14800.colors),
   poweredByLogoAsset: 'assets/images/smartup-logo light.png',
   stationLogoColor: Colors.white,

@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter/material.dart' show Color, ThemeData, Widget;
 
+import '../core/config/backend.dart';
 import 'all_flavors.dart';
 import 'app_colors.dart';
 
@@ -28,6 +29,7 @@ class FlavorConfig {
     required this.greekTerms,
     this.firebaseOptions,
     this.androidNotificationIcon = '@mipmap/launcher_icon',
+    this.defaultBackend = Backend.production,
   });
 
   /// Same as the `--flavor` name, the Android productFlavor and the iOS scheme.
@@ -83,6 +85,10 @@ class FlavorConfig {
   /// background use `default_notification_icon` in the flavor's
   /// AndroidManifest.xml; keep the two the same.
   final String androidNotificationIcon;
+
+  /// Backend used unless Firebase Remote Config says otherwise
+  /// (see AppEnv and RemoteBackend).
+  final Backend defaultBackend;
 
   bool get firebaseEnabled => firebaseOptions != null;
 
