@@ -2,7 +2,7 @@ name: newsphone_competitions
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.2.0+39
+version: 1.2.0+40
 
 environment:
   sdk: ^3.7.2
@@ -34,7 +34,6 @@ dependencies:
   video_player: ^2.11.1
   shimmer: ^3.0.0
   flutter_cache_manager: ^3.4.1
-  firebase_remote_config: ^6.7.1
 
 dev_dependencies:
   flutter_test:

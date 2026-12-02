@@ -14,7 +14,6 @@ import 'package:newsphone_competitions/data/services/notifications_services.dart
 import 'dart:async';
 
 import 'core/config/app_env.dart';
-import 'core/config/remote_backend.dart';
 import 'data/demo/demo_data.dart';
 import 'data/services/brand_service.dart';
 import 'flavors/flavor_config.dart';
@@ -40,9 +39,6 @@ void main() async {
   if (flavor.firebaseEnabled) {
     await Firebase.initializeApp(options: flavor.firebaseOptions!());
   }
-  // Before any request: Remote Config may move the app to another backend.
-  await RemoteBackend.load();
-
   final apiService = ApiService();
 
   if (flavor.firebaseEnabled) {

@@ -26,8 +26,6 @@ final FlavorConfig app14800 = FlavorConfig(
   firebaseOptions: () => App14800FirebaseOptions.currentPlatform,
   // White OPEN ring (android/app/src/app14800/res/drawable-*/).
   androidNotificationIcon: '@drawable/ic_stat_notification',
-  // Production. Remote Config `api_backend_14800` = `staging` can still move
-  // it back without a new version.
   defaultBackend: Backend.production,
   materialTheme: () => buildDarkMaterialTheme(app14800.colors),
   poweredByLogoAsset: 'assets/images/smartup-logo light.png',

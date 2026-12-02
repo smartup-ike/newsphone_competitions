@@ -86,8 +86,7 @@ class FlavorConfig {
   /// AndroidManifest.xml; keep the two the same.
   final String androidNotificationIcon;
 
-  /// Backend used unless Firebase Remote Config says otherwise
-  /// (see AppEnv and RemoteBackend).
+  /// Backend the app talks to (see AppEnv).
   final Backend defaultBackend;
 
   bool get firebaseEnabled => firebaseOptions != null;

@@ -107,15 +107,10 @@ differs from the call number.
 
 ## Environments (production / staging)
 
-Each app has a default backend (`defaultBackend` in its flavor): both **14614 and 14800 →
+Each app has a backend (`defaultBackend` in its flavor): both **14614 and 14800 →
 production**. Normal `flutter run` / `flutter build` need no flags.
 
-**Switch without a new version (Firebase Remote Config, project newphone-test):** key
-`api_backend_<number>` (e.g. `api_backend_14800`), value `production` or `staging`, then
-Publish. Apps read it at start-up, so it applies from the next launch (up to ~15 min).
-Any other value is ignored. No key = the app's default. Code: `lib/core/config/`.
-To send a released 14800 back to staging (e.g. for a test), set `api_backend_14800` =
-`staging`; delete the key to return to production.
+The backend is fixed in the app; changing it needs a new version. Code: `lib/core/config/`.
 
 For development, a debug build can use any URL with a local env file (git-ignored, never committed):
 

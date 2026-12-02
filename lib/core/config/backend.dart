@@ -1,7 +1,6 @@
 /// The Newsphone backends an app can talk to.
 ///
-/// Only these two exist, so a wrong Remote Config value can never send the
-/// app to some other address (see [AppEnv] and `RemoteBackend`).
+/// Only these two exist (see [AppEnv]).
 enum Backend {
   production('https://newsphone-api-560508338889.europe-central2.run.app'),
   staging('https://newsphone-api-staging-560508338889.europe-central2.run.app');
