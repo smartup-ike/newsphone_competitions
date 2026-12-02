@@ -18,9 +18,9 @@ void main() {
     );
   });
 
-  test('14614 stays on production; 14800 starts on staging', () {
+  test('14614 and 14800 use production by default', () {
     expect(app14614.defaultBackend, Backend.production);
-    expect(app14800.defaultBackend, Backend.staging);
+    expect(app14800.defaultBackend, Backend.production);
   });
 
   test('Remote Config can switch the backend', () {

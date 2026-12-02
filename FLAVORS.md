@@ -107,16 +107,15 @@ differs from the call number.
 
 ## Environments (production / staging)
 
-Each app has a default backend (`defaultBackend` in its flavor): **14614 → production,
-14800 → staging** (temporary: its production backend is not live yet). Normal
-`flutter run` / `flutter build` need no flags.
+Each app has a default backend (`defaultBackend` in its flavor): both **14614 and 14800 →
+production**. Normal `flutter run` / `flutter build` need no flags.
 
 **Switch without a new version (Firebase Remote Config, project newphone-test):** key
 `api_backend_<number>` (e.g. `api_backend_14800`), value `production` or `staging`, then
 Publish. Apps read it at start-up, so it applies from the next launch (up to ~15 min).
 Any other value is ignored. No key = the app's default. Code: `lib/core/config/`.
-When 14800 is on production for good, set its `defaultBackend` to production in a new
-version and drop the key.
+To send a released 14800 back to staging (e.g. for a test), set `api_backend_14800` =
+`staging`; delete the key to return to production.
 
 For development, a debug build can use any URL with a local env file (git-ignored, never committed):
 
@@ -159,7 +158,7 @@ flutter run --flavor app14800 --dart-define-from-file=env/staging.json
 - [x] Dark color palette approved (based on tvopen.gr). Update `app14800.dart` if a final brand palette arrives.
 - [ ] Real 14800 terms (currently a copy of 14614's with number/channel swapped).
 - [x] Firebase: same project as 14614 for now (see above). Add the Play App Signing SHA and the APNs key.
-- [ ] Backend separates 14614 / 14800 data: done on staging (`X-Brand`), production pending.
+- [ ] Backend separates 14614 / 14800 data: done on staging (`X-Brand`); production from 1.2.0+39.
 - [ ] App Store Connect + Google Play apps created.
 
 ## Store screenshots
