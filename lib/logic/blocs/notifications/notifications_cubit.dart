@@ -10,6 +10,7 @@ import '../../../data/models/topics.dart';
 import '../../../data/services/analytics_service.dart';
 import '../../../data/services/api_service.dart';
 import '../../../data/services/notifications_services.dart';
+import 'topic_plan.dart';
 
 class NotificationCubit extends Cubit<List<AppNotification>> {
   // Getter to check if there are any unread notifications
@@ -44,43 +45,46 @@ class NotificationCubit extends Cubit<List<AppNotification>> {
     _lifecycleListener = AppLifecycleListener(onResume: reloadFromDisk);
 
     final prefs = await SharedPreferences.getInstance();
-    // Check if topics have ever been initialized
-    bool isFirstRun = prefs.getBool('notifications_initialized') ?? true;
+    final saved = (prefs.getStringList(_selectedKey) ?? []).toSet();
+    // Stored inverted: `false` means the user was given topics before.
+    final initialized = !(prefs.getBool(_firstRunKey) ?? true);
 
-    await fetchTopicsFromApi();
-
-    if (isFirstRun) {
-      if (topics.isNotEmpty) {
-        await subscribeToAllTopics();
-        await prefs.setBool('notifications_initialized', false);
-      }
-    } else {
-      _selectedTopics = (prefs.getStringList('selectedTopics') ?? []).toSet();
+    if (!await fetchTopicsFromApi()) {
+      // Offline: keep what the user had, without checking it against the server.
+      _selectedTopics = saved;
       await _subscribeToTopics(_selectedTopics);
+      emit(List.from(state));
+      return;
     }
+
+    final plan = TopicPlan.from(
+      saved: saved,
+      onServer: topics.map((t) => t.name).toSet(),
+      initialized: initialized,
+    );
+    for (final topic in plan.drop) {
+      await NotificationService.unsubscribeFromTopic(topic);
+    }
+    _selectedTopics = Set.of(plan.selected);
+    await _subscribeToTopics(_selectedTopics);
+    await prefs.setStringList(_selectedKey, _selectedTopics.toList());
+    await prefs.setBool(_firstRunKey, !plan.initialized);
+    emit(List.from(state));
   }
 
-  Future<void> fetchTopicsFromApi() async {
+  static const _selectedKey = 'selectedTopics';
+  static const _firstRunKey = 'notifications_initialized';
+
+  /// Returns `false` if the topics could not be loaded (e.g. offline).
+  Future<bool> fetchTopicsFromApi() async {
     try {
       topics = await _apiService.fetchTopic();
       emit(List.from(state)); // trigger rebuild
+      return true;
     } catch (e) {
-      // You can handle errors here
       topics = [];
+      return false;
     }
-  }
-
-  Future<void> _loadSelectedTopics() async {
-    final prefs = await SharedPreferences.getInstance();
-    _selectedTopics = (prefs.getStringList('selectedTopics') ?? []).toSet();
-
-    // Ensure default topic
-    if (_selectedTopics.isEmpty && topics.isNotEmpty) {
-      _selectedTopics.add(topics.first.id.toString());
-    }
-
-    // Subscribe to selected topics
-    await _subscribeToTopics(_selectedTopics);
   }
 
   Future<void> toggleTopic(String topicId) async {
